@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Special Masses 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Additions for this page only. Colours, fonts and card shapes come from style.css. */
+.mgroup { scroll-margin-top: 70px; margin-bottom: 30px; }
+.mgroup > h2 { margin-bottom: 12px; }
+.cel.past { opacity: .55; }
+.cel.next { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.pill.nx { background: var(--accent); color: var(--card); }
+.pill.normal { background: var(--accent-soft); color: var(--accent); }
+.sublbl { color: var(--muted); font-size: 13.5px; margin: 2px 0 0; }
+
+.masses { border-top: 1px solid var(--line); }
+.mass { display: grid; grid-template-columns: 92px 1fr; gap: 4px 14px; padding: 11px 16px; border-bottom: 1px solid var(--line); }
+.mass:last-child { border-bottom: 0; }
+.mass .tm { font-weight: 700; font-variant-numeric: tabular-nums; font-size: 15px; }
+.mass .tm .lang { display: inline-block; margin-top: 5px; }
+.mass .rt { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; padding-top: 1px; }
+.mass .kind { display: block; color: var(--muted); font-size: 12px; font-weight: 500; }
+.mass .info { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; min-width: 0; }
+.mass .who { font-size: 14px; }
+.mass .who b { font-weight: 600; }
+.mass .mins { font-size: 12.5px; color: var(--muted); }
+.mass .mins.todo { font-size: 13px; color: var(--wait-text); background: var(--wait-bg); border: 1px solid var(--wait-line); border-left-width: 4px; border-radius: 6px; padding: 4px 10px; }
+/* Confirmed after-Mass events: green, the "settled" counterpart to the amber open items. */
+.mass .extra { font-size: 12.5px; font-weight: 600; padding: 2px 9px; border-radius: 6px; background: var(--done-bg); color: var(--done-text); border: 1px solid currentColor; }
+.pill.past { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+/* Holy days of obligation: deep red, distinct from the language, event and open-item colours. */
+.pill.hd.yes { background: #9b1c2e; color: #fff; }
+.pill.hd.vig { background: transparent; color: #9b1c2e; border: 1.5px solid #9b1c2e; }
+.pill.hd.off { background: var(--bg); color: var(--muted); border: 1px dashed var(--muted); }
+@media (prefers-color-scheme: dark) {
+  .pill.hd.yes { background: #c94a5c; color: #1a0d10; }
+  .pill.hd.vig { color: #f08a99; border-color: #f08a99; }
+}
+.lang { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; letter-spacing: .02em; }
+.lang.en { background: #e2ecfb; color: #1d4f9a; }
+.lang.es { background: #fbe6dc; color: #9a3d14; }
+.lang.bi { background: #efe4f7; color: #6a2f8f; }
+@media (prefers-color-scheme: dark) {
+  .lang.en { background: #1c2c47; color: #a9c6f5; }
+  .lang.es { background: #45261a; color: #f4b896; }
+  .lang.bi { background: #33213f; color: #d6b0f0; }
+}
+.choir { font-size: 13px; font-weight: 600; padding: 2px 9px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); }
+/* Undecided choir: solid amber so it reads as a bigger gap than the pale ministers box. */
+.tbd { display: inline-block; font-size: 12.5px; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: #d99a2b; color: #2a1a00; border: 0; }
+@media (prefers-color-scheme: dark) { .tbd { background: #e0a83a; color: #1f1400; } }
+.flags { padding: 10px 16px; background: var(--wait-bg); border-top: 1px solid var(--wait-line); color: var(--wait-text); font-size: 13.5px; border-radius: 0 0 12px 12px; }
+/* Confirmed events: green bar, the "settled" counterpart to the amber open-item bar. */
+.flags.ev { background: var(--done-bg); color: var(--done-text); border-top-color: var(--done-text); }
+.flags.ev + .flags { border-radius: 0 0 12px 12px; }
+.flags.ev:not(:last-child) { border-radius: 0; }
+.flags p { margin: 0; }
+.flags p + p { margin-top: 4px; }
+.plain { padding: 11px 16px; border-top: 1px solid var(--line); font-size: 14px; }
+
+/* Filter bar */
+.filters { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-bottom: 22px; }
+.fgroup { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.fgroup .fl { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-right: 2px; }
+.chip { font: inherit; font-size: 13.5px; font-weight: 500; padding: 5px 11px; border-radius: 99px; border: 1px solid var(--line); background: var(--bg); color: var(--text); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--card); }
+.chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.count { color: var(--muted); font-size: 13.5px; margin-left: auto; }
+
+.open-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.open-list li { background: var(--card); border: 1px solid var(--wait-line); border-radius: 10px; padding: 10px 14px; }
+.open-list a { font-weight: 600; text-decoration: none; }
+.open-list span { display: block; color: var(--wait-text); font-size: 13.5px; }
+@media (max-width: 520px) {
+  .mass { grid-template-columns: 74px 1fr; padding: 10px 12px; }
+  .count { margin-left: 0; width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<header class="mast"><div class="wrap">
+  <p class="parish">Shepherd of the Valley Catholic Church</p>
+  <h1>Special Masses 2027</h1>
+  <p class="sub">Holy days, feasts and parish celebrations · Dec 2026 to Jan 2028 · Updated Dec 9, 2026</p>
+</div></header>
+<nav aria-label="Months"><div class="wrap" id="nav"></div></nav>
+<main><div class="wrap" id="view"></div></main>
+
+<script>
+/* ---------- DATA ----------
+   From "Special Mass Schedule 2027.docx" (Rev 12/09/26).
+   Each day: d = ISO date, t = title, sub = full liturgical name (optional),
+   normal = true when the parish keeps its normal Mass schedule that day,
+   note = plain text shown under the title, flags = open questions (amber),
+   m = list of Masses/services:
+     at   = time, k = kind (Mass if omitted), l = en | es | bi,
+     p    = celebrant, c = choir(s), min = true when Lector, EM, Altar Servers and Usher are to be assigned,
+     tbd  = text for an unfilled item, x = extra note. */
+const DAYS = [
+  /* ===== December 2026 ===== */
+  {d:'2026-12-07', t:'Immaculate Conception · Vigil', sub:'Solemnity of the Immaculate Conception of the Blessed Virgin Mary (Vigil Mass)', m:[
+    {at:'4:00 pm', l:'en', p:'Fr. Silverino', c:['Dianna'], min:true},
+    {at:'6:00 pm', l:'es', p:'Fr. Miguel', c:['Francisco']} ]},
+  {d:'2026-12-08', t:'Immaculate Conception', sub:'Solemnity of the Immaculate Conception of the Blessed Virgin Mary', m:[
+    {at:'Noon', l:'en', p:'Fr. Silverino', c:['Dianna'], min:true},
+    {at:'6:00 pm', l:'es', p:'Fr. Miguel', c:['Pablo']} ]},
+  {d:'2026-12-11', t:'Las Mañanitas', m:[
+    {at:'6:00 pm', k:'Rosary'},
+    {at:'6:30 pm', k:'Las Mañanitas', c:['Pablo']} ]},
+  {d:'2026-12-12', t:'Our Lady of Guadalupe', sub:'Feast of Our Lady of Guadalupe', normal:true, ev:['Drawing after the 7:00 pm Mass.'], m:[
+    {at:'5:00 pm', l:'en', p:'Fr. Silverino', tbd:'Choir not listed', min:true},
+    {at:'7:00 pm', l:'es', p:'Fr. Miguel', co:'Fr. Silverino', tbd:'Choir not listed'} ]},
+  {d:'2026-12-24', t:'Christmas Eve', sub:'Vigil Mass of the Nativity of the Lord', m:[
+    {at:'5:00 pm', l:'en', c:['Jeff'], min:true},
+    {at:'7:00 pm', l:'es', c:['Francisco']} ]},
+  {d:'2026-12-25', t:'Christmas Day', sub:'Solemnity of the Nativity of the Lord', m:[
+    {at:'9:00 am', l:'en', c:['Dianna'], min:true},
+    {at:'1:00 pm', l:'es', c:['Pablo']} ]},
+  {d:'2026-12-31', t:'Mary, Mother of God · Vigil', sub:'Vigil Mass of Mary, the Holy Mother of God', m:[
+    {at:'Noon', l:'en', p:'Fr. Silverino', c:['Dianna'], min:true},
+    {at:'4:00 pm', l:'en', p:'Fr. Silverino', tbd:'Choir to be decided', min:true},
+    {at:'6:00 pm', l:'es', p:'Fr. Miguel', tbd:'Choir to be decided'} ]},
+
+  /* ===== 2027 ===== */
+  {d:'2027-01-01', t:'Mary, Mother of God', sub:'Solemnity of Mary, the Holy Mother of God', m:[
+    {at:'Noon', l:'en', p:'Fr. Silverino', c:['Jeff'], min:true},
+    {at:'6:00 pm', l:'es', p:'Fr. Silverino', c:['Francisco']} ]},
+  {d:'2027-02-10', t:'Ash Wednesday', m:[
+    {at:'7:00 am', l:'en', c:['Jeff'], min:true},
+    {at:'Noon', l:'en', c:['Dianna'], min:true},
+    {at:'7:00 pm', l:'es', c:['Pablo']} ]},
+  {d:'2027-03-25', t:'Holy Thursday', sub:'Evening Mass of the Lord’s Supper', m:[
+    {at:'6:00 pm', l:'bi', c:['Pablo','Dianna']} ]},
+  {d:'2027-03-26', t:'Good Friday', sub:'The Celebration of the Passion of the Lord', m:[
+    {at:'3:00 pm', k:'Service', l:'en', c:['Jeff'], min:true},
+    {at:'6:00 pm', k:'Service', l:'es', c:['Pablo']} ]},
+  {d:'2027-03-27', t:'Easter Vigil', sub:'The Easter Vigil in the Holy Night', m:[
+    {at:'8:00 pm', l:'bi', c:['Francisco']} ]},
+  {d:'2027-03-28', t:'Easter Sunday', sub:'The Resurrection of the Lord', normal:true, m:[
+    {at:'9:00 am', l:'en', nomin:true},
+    {at:'1:00 pm', l:'es', nomin:true} ]},
+  {d:'2027-04-18', t:'Good Shepherd Sunday', flags:['After each Mass: potluck, food or T-shirts still being planned.'], m:[
+    {at:'9:00 am', l:'en', c:['Jeff'], min:true},
+    {at:'1:00 pm', l:'es', c:['Pablo']} ]},
+  {d:'2027-05-01', t:'First Holy Communion (Spanish)', m:[
+    {at:'10:00 am', l:'es', c:['Francisco']} ]},
+  {d:'2027-05-02', t:'First Holy Communion (English)', normal:true, m:[
+    {at:'9:00 am', l:'en', nomin:true} ]},
+  {d:'2027-05-14', t:'Confirmation', sub:'The Celebration of Confirmation within Mass', m:[
+    {at:'6:00 pm', l:'bi', c:['Pablo','Dianna']} ]},
+  {d:'2027-05-27', t:'Corpus Christi', sub:'Solemnity of the Most Holy Body and Blood of Christ', normal:true, flags:['Procession(s) to be decided.'], m:[]},
+  {d:'2027-08-15', t:'The Assumption', sub:'Solemnity of the Assumption of the Blessed Virgin Mary', normal:true, m:[]},
+  {d:'2027-10-31', t:'All Saints · Vigil', sub:'Solemnity of All Saints (Vigil Mass)', normal:true, m:[]},
+  {d:'2027-11-01', t:'All Saints', sub:'Solemnity of All Saints', m:[
+    {at:'5:00 pm', l:'en', c:['Jeff'], min:true},
+    {at:'7:00 pm', l:'es', c:['Francisco']} ]},
+  {d:'2027-11-02', t:'All Souls', sub:'The Commemoration of All the Faithful Departed', m:[
+    {at:'7:00 am', l:'en', c:['Jeff'], min:true},
+    {at:'Noon', l:'en', c:['Dianna'], min:true},
+    {at:'7:00 pm', l:'es', c:['Pablo']} ]},
+  {d:'2027-11-25', t:'Thanksgiving Day', m:[
+    {at:'9:00 am', l:'bi', c:['Dianna','Pablo']} ]},
+  {d:'2027-12-07', t:'Immaculate Conception · Vigil', sub:'Solemnity of the Immaculate Conception of the Blessed Virgin Mary (Vigil Mass)', m:[
+    {at:'5:00 pm', l:'en', tbd:'Choir to be decided', min:true},
+    {at:'7:00 pm', l:'es', c:['Pablo']} ]},
+  {d:'2027-12-08', t:'Immaculate Conception', sub:'Solemnity of the Immaculate Conception of the Blessed Virgin Mary', m:[
+    {at:'Noon', l:'en', c:['Dianna'], min:true},
+    {at:'7:00 pm', l:'es', c:['Francisco']} ]},
+  {d:'2027-12-11', t:'Las Mañanitas', normal:true, ev:['Las Mañanitas after the 7:00 pm Mass.'], m:[]},
+  {d:'2027-12-12', t:'Our Lady of Guadalupe', sub:'Feast of Our Lady of Guadalupe', flags:['Mass times not yet listed.'], m:[]},
+  {d:'2027-12-24', t:'Christmas Eve', sub:'Vigil Mass of the Nativity of the Lord', m:[
+    {at:'5:00 pm', l:'en', c:['Jeff'], min:true},
+    {at:'7:00 pm', l:'es', c:['Francisco']} ]},
+  {d:'2027-12-25', t:'Christmas Day', sub:'Solemnity of the Nativity of the Lord', m:[
+    {at:'9:00 am', l:'en', c:['Dianna'], min:true},
+    {at:'1:00 pm', l:'es', c:['Pablo']},
+    {at:'5:00 pm', l:'en', c:['Dianna'], nomin:true},
+    {at:'7:00 pm', l:'es', c:['Francisco'], nomin:true} ]},
+  {d:'2027-12-31', t:'Mary, Mother of God · Vigil', sub:'Vigil of Mary, the Holy Mother of God', m:[
+    {at:'5:00 pm', l:'en', p:'Fr. Silverino', c:['Dianna'], min:true},
+    {at:'7:00 pm', l:'es', p:'Fr. Miguel', c:['Francisco']} ]},
+
+  /* ===== January 2028 ===== */
+  {d:'2028-01-01', t:'Mary, Mother of God', sub:'Solemnity of Mary, the Holy Mother of God', normal:true, m:[
+    {at:'5:00 pm', l:'en', p:'Fr. Silverino', c:['Dianna']},
+    {at:'7:00 pm', l:'es', p:'Fr. Miguel', c:['Francisco']} ]},
+  {d:'2028-01-02', t:'The Epiphany of the Lord', sub:'Solemnity of the Epiphany of the Lord', normal:true, m:[
+    {at:'9:00 am', l:'en', p:'Fr. Silverino', std:'Sunday', nomin:true},
+    {at:'1:00 pm', l:'es', p:'Fr. Miguel', std:'Sunday', nomin:true} ]},
+];
+
+/* ---------- HOLY DAYS OF OBLIGATION (USA) ----------
+   yes = holy day of obligation; vig = vigil Mass that fulfils the next day's obligation;
+   off = holy day whose obligation is lifted in the USA because it falls on a Saturday or
+   Monday (applies to Jan 1, Aug 15 and Nov 1 only; Dec 8 and Dec 25 always bind). */
+const HOLY = {
+  '2026-12-07':['vig','Vigil · fulfills Dec 8 obligation'],
+  '2026-12-08':['yes','Holy Day of Obligation'],
+  '2026-12-24':['vig','Vigil · fulfills Christmas obligation'],
+  '2026-12-25':['yes','Holy Day of Obligation'],
+  '2026-12-31':['vig','4 pm & 6 pm Masses fulfill Jan 1 obligation'], /* the noon Mass is too early to be a vigil */
+  '2027-01-01':['yes','Holy Day of Obligation'],
+  '2027-11-01':['off','Holy day · obligation lifted (Monday)'],
+  '2027-12-07':['vig','Vigil · fulfills Dec 8 obligation'],
+  '2027-12-08':['yes','Holy Day of Obligation'],
+  '2027-12-24':['vig','Vigil · fulfills Christmas obligation'],
+  '2027-12-25':['yes','Holy Day of Obligation'],
+  '2028-01-01':['off','Holy day · obligation lifted (Saturday)'],
+};
+
+/* ---------- HELPERS ---------- */
+const WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const WDL = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MO = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MOL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const LANG = {en:'English', es:'Spanish', bi:'Bilingual'};
+const CHOIRS = ['Dianna','Francisco','Jeff','Pablo'];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function dp(iso){ const [y,m,d]=iso.split('-').map(Number); const w=new Date(Date.UTC(y,m-1,d)).getUTCDay(); return {y,m,d,wd:WD[w],wdl:WDL[w],mo:MO[m-1],mol:MOL[m-1]}; }
+const t = new Date();
+const TODAY = `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+const monthKey = iso => iso.slice(0,7);
+
+/* Open items: anything with a "tbd" Mass or a flag. */
+function openItems(x){
+  const out = (x.flags||[]).slice();
+  /* Undecided choirs are not repeated here: the amber choir pill on the Mass already shows them. */
+  return out;
+}
+
+/* ---------- FILTER STATE ---------- */
+const state = { choir:null, lang:null, past:false };
+function massMatches(s){
+  if(state.choir && !(s.c||[]).includes(state.choir)) return false;
+  if(state.lang && s.l !== state.lang) return false;
+  return true;
+}
+function dayVisible(x){
+  if(!state.past && x.d < TODAY) return false;
+  if(!state.choir && !state.lang) return true;
+  return x.m.some(massMatches);
+}
+
+/* ---------- RENDER ---------- */
+/* Every Mass or service (English, Spanish or bilingual) needs ministers, even though the
+   source document lists the roles only under the English ones. The Rosary and
+   Las Mañanitas have no language set, so they are left out. */
+DAYS.forEach(x=>x.m.forEach(s=>{ if(s.l && !s.nomin) s.min = true; })); /* nomin: ministers handled as standard practice */
+/* Saturday 5:00 pm and 7:00 pm Masses are the regular weekend Masses: choirs and ministers
+   follow standard practice, so no choir, open item or ministers note is shown. They stay
+   listed because the day still has special significance.
+   Christmas (Dec 25) is excluded even when it falls on a
+   Saturday: those are holy-day Masses. (Jan 1, 2028 is included: its obligation is lifted.) */
+DAYS.forEach(x=>{ if(dp(x.d).wd !== 'Sat' || /-12-25$/.test(x.d)) return;
+  x.m.forEach(s=>{ if(s.l && (s.at==='5:00 pm' || s.at==='7:00 pm')){ s.std = 'Saturday'; delete s.c; delete s.tbd; delete s.min; } });
+});
+/* Bilingual Masses: Fr. Silverino presides and Fr. Miguel concelebrates. */
+DAYS.forEach(x=>x.m.forEach(s=>{ if(s.l==='bi' && !s.p){ s.p='Fr. Silverino'; s.co='Fr. Miguel'; } }));
+/* Fr. Silverino is presumed for English Masses and Fr. Miguel for Spanish ones, so their
+   names are hidden there. A name shows only when someone else presides or both do. */
+DAYS.forEach(x=>x.m.forEach(s=>{
+  if(!s.co && ((s.l==='en' && s.p==='Fr. Silverino') || (s.l==='es' && s.p==='Fr. Miguel'))) delete s.p; /* kept when another priest concelebrates */
+}));
+function massHtml(s){
+  const kind = s.k || 'Mass';
+  const choir = (s.c||[]).map(c=>`<span class="choir">${esc(c)} Choir</span>`).join('');
+  /* Right-hand column is one stack, so notes start at the top even when the
+     presider/choir row is empty (e.g. a regular Saturday Mass). */
+  const info = choir + (s.tbd?`<span class="tbd">&#9888; ${esc(s.tbd)}</span>`:'');
+  return `<div class="mass">
+    <div class="tm">${esc(s.at)}${kind!=='Mass'?`<span class="kind">${esc(kind)}</span>`:''}${s.l?`<span class="lang ${s.l}">${LANG[s.l]}</span>`:''}</div>
+    <div class="rt">
+      ${s.p?`<div class="who"><b>${esc(s.p)}</b> presiding${s.co?`, <b>${esc(s.co)}</b> concelebrating`:''}</div>`:''}
+      ${info?`<div class="info">${info}</div>`:''}
+      ${s.std?`<div class="mins">Regular ${s.std} Mass: standard choir and ministers</div>`:''}
+      ${s.x?`<div class="extra">${esc(s.x)}</div>`:''}
+      ${s.min?`<div class="mins todo"><b>To be arranged:</b> Lectors, EMs, Altar Servers, Ushers</div>`:''}
+    </div>
+  </div>`;
+}
+function dayHtml(x, nextD){
+  const p = dp(x.d), past = x.d < TODAY, isNext = x.d === nextD;
+  const masses = (state.choir||state.lang) ? x.m.filter(massMatches) : x.m;
+  const hidden = x.m.length - masses.length;
+  return `<article class="cel${past?' past':''}${isNext?' next':''}" id="d-${x.d}">
+    <div class="cel-h">
+      <div class="date"><div class="wd">${p.wd}</div><div class="dn">${p.d}</div><div class="mo">${p.mo}</div></div>
+      <div><h3 class="feast">${esc(x.t)}</h3>
+        ${x.sub?`<p class="sublbl">${esc(x.sub)}</p>`:''}
+        <div class="meta">
+          ${isNext?'<span class="pill nx">Next up</span>':''}
+          ${past?'<span class="pill past">Past</span>':''}
+          ${HOLY[x.d]?`<span class="pill hd ${HOLY[x.d][0]}">${HOLY[x.d][1]}</span>`:''}
+          ${x.normal?'<span class="pill normal">Normal Mass schedule</span>':''}
+        </div>
+        ${x.note?`<p class="note">${esc(x.note)}</p>`:''}
+      </div>
+    </div>
+    ${masses.length?`<div class="masses">${masses.map(massHtml).join('')}</div>`:''}
+    ${hidden?`<div class="plain" style="color:var(--muted)">${hidden} more on this day, hidden by the filter.</div>`:''}
+    ${x.ev?`<div class="flags ev">${x.ev.map(f=>`<p><b>Event:</b> ${esc(f)}</p>`).join('')}</div>`:''}
+    ${x.flags?`<div class="flags">${x.flags.map(f=>`<p><b>Open:</b> ${esc(f)}</p>`).join('')}</div>`:''}
+  </article>`;
+}
+
+function render(){
+  const upcoming = DAYS.filter(x=>x.d >= TODAY);
+  const nextD = upcoming.length ? upcoming[0].d : null;
+  const pastCount = DAYS.length - upcoming.length;
+  const vis = DAYS.filter(dayVisible);
+
+  /* Group visible days by month */
+  const groups = [];
+  vis.forEach(x=>{ const k=monthKey(x.d); let g=groups[groups.length-1]; if(!g||g.k!==k){ g={k,days:[]}; groups.push(g);} g.days.push(x); });
+
+  /* Nav: one link per month that has days, plus Open items */
+  const allMonths = [...new Set(DAYS.map(x=>monthKey(x.d)))];
+  const opens = DAYS.filter(x=>openItems(x).length && x.d >= TODAY);
+  $('nav').innerHTML = allMonths.map(k=>{
+    const [y,m]=k.split('-').map(Number); const shown = groups.some(g=>g.k===k);
+    const lab = `${MO[m-1]}${(y!==2027)?` ’${String(y).slice(2)}`:''}`;
+    return shown ? `<a href="#m-${k}">${lab}</a>` : `<a href="#m-${k}" style="opacity:.4" aria-label="${lab} (nothing matches the filter)">${lab}</a>`;
+  }).join('') + `<span class="sep"></span><a href="#open">Open items <span class="dot-n">${opens.length}</span></a>`;
+
+  /* Filters */
+  const chip = (grp,val,label) => `<button class="chip" data-g="${grp}" data-v="${val}" aria-pressed="${state[grp]===val}">${label}</button>`;
+  const filters = `<div class="filters" role="group" aria-label="Filters">
+    <div class="fgroup"><span class="fl">Choir</span>${chip('choir',null,'All')}${CHOIRS.map(c=>chip('choir',c,c)).join('')}</div>
+    <div class="fgroup"><span class="fl">Language</span>${chip('lang',null,'All')}${Object.keys(LANG).map(l=>chip('lang',l,LANG[l])).join('')}</div>
+    <div class="fgroup">${pastCount?`<button class="chip" data-g="past" data-v="1" aria-pressed="${state.past}">Show past dates (${pastCount})</button>`:''}</div>
+    <span class="count">${vis.length} of ${DAYS.length} days shown</span>
+  </div>`;
+
+  /* Next-up banner */
+  let banner = '';
+  if(nextD){ const n = DAYS.find(x=>x.d===nextD), p = dp(n.d);
+    banner = `<div class="banner" style="background:var(--accent-soft);border-color:var(--accent);color:var(--text)">
+      <div class="txt"><strong>Next up: ${esc(n.t)}</strong><p>${p.wdl}, ${p.mol} ${p.d}, ${p.y}${n.m.length?` · first at ${esc(n.m[0].at)}`:''}</p></div>
+      <a class="btn" href="#d-${n.d}">Go to it</a></div>`;
+  }
+
+  const body = groups.length ? groups.map(g=>{ const [y,m]=g.k.split('-').map(Number);
+    return `<section class="mgroup" id="m-${g.k}"><h2>${MOL[m-1]} ${y}</h2><div class="cards">${g.days.map(x=>dayHtml(x,nextD)).join('')}</div></section>`;
+  }).join('') : `<p class="empty">Nothing matches these filters.</p>`;
+
+  const openHtml = `<section class="mgroup" id="open"><h2>Open items</h2>
+    <p class="lede">Times or plans not yet settled in the schedule.</p>
+    ${opens.length?`<ul class="open-list">${opens.map(x=>{const p=dp(x.d); return `<li><a href="#d-${x.d}">${p.wd}, ${p.mo} ${p.d}, ${p.y} · ${esc(x.t)}</a>${openItems(x).map(o=>`<span>${esc(o)}</span>`).join('')}</li>`;}).join('')}</ul>`:'<p class="empty">Nothing open.</p>'}
+  </section>`;
+
+  /* Month anchors for months hidden by the filter still need a target */
+  const missing = allMonths.filter(k=>!groups.some(g=>g.k===k)).map(k=>`<span id="m-${k}"></span>`).join('');
+
+  $('view').innerHTML = banner + filters + body + openHtml + missing;
+  $('view').querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{
+    const g=b.dataset.g, v=b.dataset.v;
+    if(g==='past') state.past=!state.past;
+    else state[g] = (v==='null' || state[g]===v) ? null : v;
+    render();
+  }));
+}
+render();
+</script>
+</body>
+</html>
