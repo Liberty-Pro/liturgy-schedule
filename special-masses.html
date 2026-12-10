@@ -324,7 +324,7 @@ function render(){
   /* Nav: one link per month that has days, plus Open items */
   const allMonths = [...new Set(DAYS.map(x=>monthKey(x.d)))];
   const opens = DAYS.filter(x=>openItems(x).length && x.d >= TODAY);
-  $('nav').innerHTML = allMonths.map(k=>{
+  $('nav').innerHTML = `<a href="index.html">&larr; Readings</a><span class="sep"></span>` + allMonths.map(k=>{
     const [y,m]=k.split('-').map(Number); const shown = groups.some(g=>g.k===k);
     const lab = `${MO[m-1]}${(y!==2027)?` ’${String(y).slice(2)}`:''}`;
     return shown ? `<a href="#m-${k}">${lab}</a>` : `<a href="#m-${k}" style="opacity:.4" aria-label="${lab} (nothing matches the filter)">${lab}</a>`;

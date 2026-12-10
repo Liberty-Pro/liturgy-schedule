@@ -105,7 +105,8 @@ function render(){
   $('nav').innerHTML =
     `<a href="#home" ${cur==='home'?'aria-current="page"':''}>Overview</a>` +
     `<a href="#awaiting" ${cur==='awaiting'?'aria-current="page"':''}>Awaiting Fr. <span class="dot-n">${totalWait}</span></a><span class="sep"></span>` +
-    MONTHS.map(x=>{ const w=waitCount(x); return `<a href="#${x.id}" ${cur===x.id?'aria-current="page"':''}>${x.short}${w?` <span class="dot-n" title="${w} awaiting Fr.">${w}</span>`:''}</a>`; }).join('');
+    MONTHS.map(x=>{ const w=waitCount(x); return `<a href="#${x.id}" ${cur===x.id?'aria-current="page"':''}>${x.short}${w?` <span class="dot-n" title="${w} awaiting Fr.">${w}</span>`:''}</a>`; }).join('') +
+    `<span class="sep"></span><a href="special-masses.html">Special Masses</a>`;
   const c = $('only'); if(c) c.addEventListener('change', e=>{ onlyWait = e.target.checked; render(); $('only').focus(); });
   const act = document.querySelector('nav [aria-current]'); if(act) act.scrollIntoView({inline:'center', block:'nearest'});
 }
