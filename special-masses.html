@@ -58,6 +58,11 @@
   .lang.bi { background: #33213f; color: #d6b0f0; }
 }
 .choir { font-size: 13px; font-weight: 600; padding: 2px 9px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); }
+/* Choir drop-down: looks like the choir pill; amber while undecided. */
+.choir-sel { font: inherit; font-size: 13px; font-weight: 600; padding: 3px 26px 3px 9px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2710%27 height=%276%27%3E%3Cpath d=%27M0 0l5 6 5-6z%27 fill=%27%23888%27/%3E%3C/svg%3E") no-repeat right 9px center; color: var(--text); -webkit-appearance: none; appearance: none; cursor: pointer; max-width: 100%; }
+.choir-sel:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.choir-sel.tbd-sel { background-color: #d99a2b; color: #2a1a00; border-color: #d99a2b; }
+.chs { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 /* Undecided choir: solid amber so it reads as a bigger gap than the pale ministers box. */
 .tbd { display: inline-block; font-size: 12.5px; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: #d99a2b; color: #2a1a00; border: 0; }
 @media (prefers-color-scheme: dark) { .tbd { background: #e0a83a; color: #1f1400; } }
@@ -245,7 +250,7 @@ function openItems(x){
 /* ---------- FILTER STATE ---------- */
 const state = { choir:null, lang:null, past:false };
 function massMatches(s){
-  if(state.choir && !(s.c||[]).includes(state.choir)) return false;
+  if(state.choir && !choirSlots(s).includes(state.choir)) return false;
   if(state.lang && s.l !== state.lang) return false;
   return true;
 }
@@ -308,31 +313,86 @@ function refreshBox(key){
   });
 }
 function refreshAll(){ Object.keys(MIN).concat(DAYS.flatMap(x=>x.m).map(m=>m.key)).forEach(refreshBox); }
-/* Apply a Firebase streaming event: path like "/" or "/2026-12-24_1700" or "/2026-12-24_1700/ems". */
-function applyEvent(type, path, data){
+/* Apply a Firebase streaming event to a local store. Path like "/" or "/<key>" or "/<key>/<field>".
+   Returns the Mass keys that changed, or null when the whole store was replaced. */
+function applyEvent(store, type, path, data){
   const parts = path.split('/').filter(Boolean);
   if(parts.length===0){
-    if(type==='put') Object.keys(MIN).forEach(k=>delete MIN[k]);
-    Object.entries(data||{}).forEach(([k,v])=>{ if(v===null) delete MIN[k]; else MIN[k] = type==='patch' ? {...(MIN[k]||{}), ...v} : v; });
-    refreshAll(); return;
+    if(type==='put') Object.keys(store).forEach(k=>delete store[k]);
+    Object.entries(data||{}).forEach(([k,v])=>{ if(v===null) delete store[k]; else store[k] = type==='patch' ? {...(store[k]||{}), ...v} : v; });
+    return null;
   }
   const key = parts[0];
   if(parts.length===1){
-    if(data===null) delete MIN[key]; else MIN[key] = type==='patch' ? {...(MIN[key]||{}), ...data} : data;
+    if(data===null) delete store[key]; else store[key] = type==='patch' ? {...(store[key]||{}), ...data} : data;
   } else {
-    MIN[key] = MIN[key] || {};
-    if(data===null) delete MIN[key][parts[1]]; else MIN[key][parts[1]] = data;
+    store[key] = store[key] || {};
+    if(data===null) delete store[key][parts[1]]; else store[key][parts[1]] = data;
   }
-  refreshBox(key);
+  return [key];
 }
-function startLive(){
-  if(!FIREBASE_DB || !window.EventSource) return;
-  const es = new EventSource(`${FIREBASE_DB}/ministers.json`);
-  const on = type => e => { const {path, data} = JSON.parse(e.data); if(!minLive){ minLive = true; } applyEvent(type, path, data); };
+function listen(name, store, onReady, onChange){
+  const es = new EventSource(`${FIREBASE_DB}/${name}.json`);
+  let ready = false;
+  const on = type => e => { const {path, data} = JSON.parse(e.data);
+    const keys = applyEvent(store, type, path, data);
+    if(!ready){ ready = true; onReady(); } else onChange(keys); };
   es.addEventListener('put', on('put'));
   es.addEventListener('patch', on('patch'));
   es.onerror = () => { /* EventSource reconnects by itself */ };
 }
+function startLive(){
+  if(!FIREBASE_DB || !window.EventSource) return;
+  listen('ministers', MIN, ()=>{ minLive = true; refreshAll(); }, keys=>{ (keys||Object.keys(MIN)).forEach(refreshBox); if(!keys) refreshAll(); });
+  listen('choirs', CHO, ()=>{ choLive = true; render(); }, keys=>{
+    if(!keys || state.choir) render();          /* a filter may now include or drop this Mass */
+    else keys.forEach(refreshChoir);
+  });
+}
+
+/* ---------- CHOIR DROP-DOWNS (shared the same way) ----------
+   Stored at  choirs/<YYYY-MM-DD_HHMM>/<slot> = "Dianna" | "Pablo" | "Jeff" | "Francisco" | "TBD".
+   Slot 0 is the first choir; Masses with two choirs (bilingual) get a second drop-down, slot 1.
+   Nothing stored means the choir from the original schedule. */
+const CHO = {};
+let choLive = false;
+const CHOIR_OPTS = ['Dianna','Pablo','Jeff','Francisco'];
+function choirSlots(s){
+  if(s.std || !(s.c || s.tbd)) return [];
+  const n = Math.max(1, (s.c||[]).length);
+  return Array.from({length:n}, (_,i)=>{ const v = (CHO[s.key]||{})[i]; return v!==undefined ? v : ((s.c||[])[i] || 'TBD'); });
+}
+function choirHtml(s){
+  const slots = choirSlots(s); if(!slots.length) return '';
+  return `<span class="chs" data-key="${s.key}">${slots.map((v,i)=>
+    `<select class="choir-sel${v==='TBD'?' tbd-sel':''}" data-slot="${i}" aria-label="Choir${slots.length>1?' '+(i+1):''}"${choLive?'':' disabled'}>
+      ${v==='TBD'?'<option value="TBD" selected>&#9888; Choir to be decided</option>':''}
+      ${CHOIR_OPTS.map(o=>`<option value="${o}"${o===v?' selected':''}>${o} Choir</option>`).join('')}
+    </select>`).join('')}</span>`;
+}
+function refreshChoir(key){
+  const s = DAYS.flatMap(x=>x.m).find(m=>m.key===key); if(!s) return;
+  document.querySelectorAll(`.chs[data-key="${key}"]`).forEach(el=>{
+    const focused = el.contains(document.activeElement) && document.activeElement.dataset.slot;
+    el.outerHTML = choirHtml(s);
+    if(focused){ const n=document.querySelector(`.chs[data-key="${key}"] select[data-slot="${focused}"]`); if(n) n.focus(); }
+  });
+}
+document.addEventListener('change', async e=>{
+  const wrap = e.target.closest && e.target.closest('.chs'); if(!wrap) return;
+  const key = wrap.dataset.key, slot = e.target.dataset.slot, val = e.target.value;
+  const before = (CHO[key]||{})[slot];
+  CHO[key] = CHO[key] || {}; CHO[key][slot] = val;
+  if(state.choir) render(); else refreshChoir(key);
+  try {
+    const r = await fetch(`${FIREBASE_DB}/choirs/${key}/${slot}.json`, {method:'PUT', body: JSON.stringify(val)});
+    if(!r.ok) throw new Error(r.status);
+  } catch(err) {
+    if(before===undefined) delete CHO[key][slot]; else CHO[key][slot] = before;
+    if(state.choir) render(); else refreshChoir(key);
+    alert('Sorry, that choir change could not be saved. Check your connection and try again.');
+  }
+});
 /* Save a tick. Unticking deletes the value, so the database only holds what's arranged. */
 document.addEventListener('change', async e=>{
   const box = e.target.closest && e.target.closest('.chk'); if(!box || !e.target.dataset.role) return;
@@ -350,10 +410,11 @@ document.addEventListener('change', async e=>{
 });
 function massHtml(s){
   const kind = s.k || 'Mass';
-  const choir = (s.c||[]).map(c=>`<span class="choir">${esc(c)} Choir</span>`).join('');
+  /* Choir: shared drop-down when the database is connected, otherwise the original pills. */
+  const choir = FIREBASE_DB ? choirHtml(s) : (s.c||[]).map(c=>`<span class="choir">${esc(c)} Choir</span>`).join('');
   /* Right-hand column is one stack, so notes start at the top even when the
      presider/choir row is empty (e.g. a regular Saturday Mass). */
-  const info = choir + (s.tbd?`<span class="tbd">&#9888; ${esc(s.tbd)}</span>`:'');
+  const info = choir + (s.tbd && !FIREBASE_DB ? `<span class="tbd">&#9888; ${esc(s.tbd)}</span>` : '');  /* the drop-down shows "to be decided" itself */
   return `<div class="mass">
     <div class="tm">${esc(s.at)}${kind!=='Mass'?`<span class="kind">${esc(kind)}</span>`:''}${s.l?`<span class="lang ${s.l}">${LANG[s.l]}</span>`:''}</div>
     <div class="rt">
