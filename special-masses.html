@@ -353,7 +353,8 @@ function startLive(){
 /* ---------- CHOIR DROP-DOWNS (shared the same way) ----------
    Stored at  choirs/<YYYY-MM-DD_HHMM>/<slot> = "Dianna" | "Pablo" | "Jeff" | "Francisco" | "TBD".
    Slot 0 is the first choir; Masses with two choirs (bilingual) get a second drop-down, slot 1.
-   Nothing stored means the choir from the original schedule. */
+   Nothing stored means the choir from the original schedule. Every drop-down offers
+   "to be decided", so anyone can undo a choice. */
 const CHO = {};
 let choLive = false;
 const CHOIR_OPTS = ['Dianna','Pablo','Jeff','Francisco'];
@@ -366,7 +367,7 @@ function choirHtml(s){
   const slots = choirSlots(s); if(!slots.length) return '';
   return `<span class="chs" data-key="${s.key}">${slots.map((v,i)=>
     `<select class="choir-sel${v==='TBD'?' tbd-sel':''}" data-slot="${i}" aria-label="Choir${slots.length>1?' '+(i+1):''}"${choLive?'':' disabled'}>
-      ${v==='TBD'?'<option value="TBD" selected>&#9888; Choir to be decided</option>':''}
+      <option value="TBD"${v==='TBD'?' selected':''}>&#9888; Choir to be decided</option>
       ${CHOIR_OPTS.map(o=>`<option value="${o}"${o===v?' selected':''}>${o} Choir</option>`).join('')}
     </select>`).join('')}</span>`;
 }
