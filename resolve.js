@@ -28,6 +28,7 @@
     '2027-03-07': { 1: setIs(1) },
     '2027-03-14': { 1: setIs(1) },
     '2027-03-27': { 1: checked(0), 2: checked(0), 3: checked(1), 4: checked(6) },
+    '2027-05-01': { 1: setIs(1) },
     '2027-05-15': { 1: setIs(0), 2: setIs(1) }
   };
   function visible(x, pick) {
@@ -95,6 +96,10 @@
         s: '<b>Old Testament readings and responses:</b><br>' + list.join('<br>')
       };
     },
+    '2027-05-01': (x, t, r, p) => p[0][0] === 0
+      ? { r }
+      : { r: [t(1), 'Ps 90:2, 3-4, 12-13, 14+16', '', 'Ps 68:20', 'Matt 13:54-58'], n: 'Memorial of St. Joseph the Worker' },
+    '2027-05-14': (x, t, r) => ({ ...direct(x, t, r), n: 'Ritual Mass for the Conferral of Confirmation, Lectionary #764-768' }),
     '2027-05-09': (x, t, r) => ({ ...direct(x, t, r), s: x.s.slice(x.s.indexOf('If the Ascension')) }),
     '2027-05-15': (x, t, r, p) => p[0][0] === 0
       ? { r: [t(1), r[1], r[2], r[3], r[4]] }

@@ -70,10 +70,19 @@ const MONTHS = [
   {d:'2027-04-18', f:'Fourth Sunday of Easter', c:'White', n:'Good Shepherd Sunday; World Day of Prayer for Vocations', r:['Acts 4:8-12','Ps 118:1+8-9, 21-23, 26+21+29','1 John 3:1-2','John 10:14','John 10:11-18']},
   {d:'2027-04-25', f:'Fifth Sunday of Easter', c:'White', r:['Acts 9:26-31','Ps 22:26-27, 28+30, 31-32','1 John 3:18-24','John 15:4a+5b','John 15:1-8']}
  ]},
- {id:'may', name:'May 2027', short:'May', blurb:'Ascension, Pentecost, Trinity Sunday, Corpus Christi.', e:[
+ {id:'may', name:'May 2027', short:'May', blurb:'First Holy Communion, Confirmation, Ascension, Pentecost, Trinity Sunday, Corpus Christi.', e:[
+  {d:'2027-05-01', f:'First Holy Communion (Spanish): Saturday of the Fifth Week of Easter', c:'White', n:'Optional Memorial of St. Joseph the Worker', r:['Acts 16:1-10','Ps 100:1b-2, 3, 5','','Col 3:1','John 15:18-21'], s:'<b>St. Joseph the Worker (optional memorial, Lectionary #559):</b> Gen 1:26–2:3 or Col 3:14-15, 17, 23-24 · Ps 90:2, 3-4, 12-13, 14+16 · Ps 68:20 · Matt 13:54-58', aw:[0,1,3,4], pn:'Weekday readings are Lectionary #290; St. Joseph the Worker is #559.', sl:[
+    ['Set of readings',['Weekday (Saturday of the Fifth Week of Easter): Acts 16:1-10 · Ps 100:1b-2, 3, 5 · Accl. Col 3:1 · John 15:18-21','St. Joseph the Worker: Ps 90:2, 3-4, 12-13, 14+16 · Accl. Ps 68:20 · Matt 13:54-58']],
+    ['1st Reading (if St. Joseph the Worker)',['Gen 1:26–2:3','Col 3:14-15, 17, 23-24']]]},
   {d:'2027-05-02', f:'Sixth Sunday of Easter', c:'White', r:['Acts 10:25-26, 34-35, 44-48','Ps 98:1, 2-3a, 3b-4','1 John 4:7-10','John 14:23','John 15:9-17']},
   {d:'2027-05-09', f:'The Ascension of the Lord', c:'White', n:'Holy Day of Obligation, transferred to Sunday (replaces the Seventh Sunday of Easter)', r:['Acts 1:1-11','Ps 47:2-3, 6-7, 8-9','Eph 1:17-23','Matt 28:19a+20b','Mark 16:15-20'], s:'<b>Optional Year B 2nd Reading:</b> Eph 4:1-13 or 4:1-7, 11-13. If the Ascension were kept on Thu May 6, this Sunday would be the Seventh Sunday of Easter: Acts 1:15-17, 20a, 20c-26 · Ps 103:1-2, 11-12, 19-20 · 1 John 4:11-16 · cf. John 14:18 · John 17:11b-19', aw:[2], sl:[
     ['2nd Reading',['Eph 1:17-23','Eph 4:1-13 (Year B option, long form)','Eph 4:1-7, 11-13 (Year B option, short form)']]]},
+  {d:'2027-05-14', f:'Confirmation: Ritual Mass for the Conferral of Confirmation', c:'Red or White', n:'Choose from Lectionary #764-768', r:['','','','',''], aw:[0,1,2,3,4], pn:'Ritual Mass, Conferral of Confirmation, Lectionary #764-768. The bishop or his office may set these readings.', sl:[
+    ['1st Reading (Old Testament)',['Isa 11:1-4ab','Isa 42:1-3','Isa 61:1-3abcd, 6ab, 8c-9','Ezek 36:24-28','Joel 2:23a, 26–3:1-3a']],
+    ['Responsorial Psalm',['Ps 22:23-24ab, 26-27, 28+31-32','Ps 23:1b-3a, 3b-4, 5, 6','Ps 96:1-2a, 2b-3, 9-10a, 11-12','Ps 104:1ab+24, 27-28, 30-31, 33-34','Ps 117:1bc, 2','Ps 145:2-3, 4-5, 8-9, 10-11, 15-16, 21']],
+    ['2nd Reading (New Testament)',['Acts 1:3-8','Acts 2:1-6, 14, 22b-23, 32-33','Acts 8:1bc, 4, 14-17','Acts 10:1, 33-34a, 37-44','Acts 19:1b-6a','Rom 5:1-2, 5-8','Rom 8:14-17','Rom 8:26-27','1 Cor 12:4-13','Gal 5:16-17, 22-23a, 24-25','Eph 1:3a, 4a, 13-19a','Eph 4:1-6']],
+    ['Acclamation',['John 14:16','John 15:26b, 27a','John 16:13a; 14:26d','Rev 1:5a, 6a','Non-biblical verse']],
+    ['Gospel',['Matt 5:1-12a','Matt 16:24-27','Matt 25:14-30','Mark 1:9-11','Luke 4:16-22a','Luke 8:4-10a, 11b-15','Luke 10:21-24','John 7:37b-39','John 14:15-17','John 14:23-26','John 15:18-21, 26-27','John 16:5-7, 12-13a']]]},
   {d:'2027-05-15', f:'The Solemnity of Pentecost: Vigil', c:'Red', r:['Gen 11:1-9','Ps 104:1-2, 24+35, 27-28, 29b-30','Rom 8:22-27','(no citation)','John 7:37-39'], s:'<b>1st Reading options:</b> Gen 11:1-9 or Exod 19:3-8a, 16-20b or Ezek 37:1-14 or Joel 3:1-5. The extended Vigil uses all four, each with its own response.', aw:[0,1], sl:[
     ['Form of the Vigil',['Simple form (one 1st Reading, below)','Extended form (all four readings, each with its own response)']],
     ['1st Reading (simple form)',['Gen 11:1-9','Exod 19:3-8a, 16-20b','Ezek 37:1-14','Joel 3:1-5']],
