@@ -31,6 +31,12 @@
 .mass .who b { font-weight: 600; }
 .mass .mins { font-size: 12.5px; color: var(--muted); }
 .mass .mins.todo { font-size: 13px; color: var(--wait-text); background: var(--wait-bg); border: 1px solid var(--wait-line); border-left-width: 4px; border-radius: 6px; padding: 4px 10px; }
+/* Checklist version: tick boxes per role; whole box turns green when all four are ticked. */
+.mass .mins.chk { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 6px 10px; }
+.mass .mins.chk label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; white-space: nowrap; }
+.mass .mins.chk input { width: 17px; height: 17px; margin: 0; accent-color: var(--done-text); cursor: pointer; }
+.mass .mins.chk input:disabled { cursor: progress; }
+.mass .mins.chk.done { background: var(--done-bg); color: var(--done-text); border-color: var(--done-text); }
 /* Confirmed after-Mass events: green, the "settled" counterpart to the amber open items. */
 .mass .extra { font-size: 12.5px; font-weight: 600; padding: 2px 9px; border-radius: 6px; background: var(--done-bg); color: var(--done-text); border: 1px solid currentColor; }
 .pill.past { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
@@ -269,6 +275,79 @@ DAYS.forEach(x=>x.m.forEach(s=>{ if(s.l==='bi' && !s.p){ s.p='Fr. Silverino'; s.
 DAYS.forEach(x=>x.m.forEach(s=>{
   if(!s.co && ((s.l==='en' && s.p==='Fr. Silverino') || (s.l==='es' && s.p==='Fr. Miguel'))) delete s.p; /* kept when another priest concelebrates */
 }));
+/* ---------- MINISTER CHECKLIST (shared through Firebase Realtime Database) ----------
+   Anyone with the link can tick a role; every open copy of the page updates within a second or two.
+   Stored at  ministers/<YYYY-MM-DD_HHMM>/<role> = true. Only these four roles are accepted
+   (enforced by the database rules). Without FIREBASE_DB the box falls back to plain text. */
+const FIREBASE_DB = 'https://sovc-special-masses-default-rtdb.firebaseio.com';   /* e.g. https://your-project-default-rtdb.firebaseio.com */
+const ROLES = [['lectors','Lectors'],['ems','EMs'],['servers','Altar Servers'],['ushers','Ushers']];
+const MIN = {};           /* live copy of ministers/ from the database */
+let minLive = false;      /* true once the first copy has arrived */
+function time24(at){
+  if(at==='Noon') return '1200';
+  const m = at.match(/^(\d{1,2}):(\d{2}) (am|pm)$/); if(!m) return at.replace(/\W/g,'');
+  let h = +m[1] % 12 + (m[3]==='pm' ? 12 : 0);
+  return String(h).padStart(2,'0') + m[2];
+}
+DAYS.forEach(x=>x.m.forEach(s=>{ s.key = `${x.d}_${time24(s.at)}`; }));
+function ministersHtml(s){
+  if(!FIREBASE_DB) return `<div class="mins todo"><b>To be arranged:</b> Lectors, EMs, Altar Servers, Ushers</div>`;
+  const got = MIN[s.key] || {}, all = ROLES.every(([r])=>got[r]===true);
+  return `<div class="mins todo chk${all?' done':''}" data-key="${s.key}">
+    <b class="mh">${all?'&#10003; Ministers arranged':'To be arranged:'}</b>
+    ${ROLES.map(([r,label])=>`<label><input type="checkbox" data-role="${r}"${got[r]===true?' checked':''}${minLive?'':' disabled'}> ${label}</label>`).join('')}
+  </div>`;
+}
+/* Repaint one Mass's box in place (keeps scroll position and focus elsewhere). */
+function refreshBox(key){
+  document.querySelectorAll(`.chk[data-key="${key}"]`).forEach(el=>{
+    const s = DAYS.flatMap(x=>x.m).find(m=>m.key===key); if(!s) return;
+    const focused = el.contains(document.activeElement) && document.activeElement.dataset.role;
+    el.outerHTML = ministersHtml(s);
+    if(focused){ const n=document.querySelector(`.chk[data-key="${key}"] input[data-role="${focused}"]`); if(n) n.focus(); }
+  });
+}
+function refreshAll(){ Object.keys(MIN).concat(DAYS.flatMap(x=>x.m).map(m=>m.key)).forEach(refreshBox); }
+/* Apply a Firebase streaming event: path like "/" or "/2026-12-24_1700" or "/2026-12-24_1700/ems". */
+function applyEvent(type, path, data){
+  const parts = path.split('/').filter(Boolean);
+  if(parts.length===0){
+    if(type==='put') Object.keys(MIN).forEach(k=>delete MIN[k]);
+    Object.entries(data||{}).forEach(([k,v])=>{ if(v===null) delete MIN[k]; else MIN[k] = type==='patch' ? {...(MIN[k]||{}), ...v} : v; });
+    refreshAll(); return;
+  }
+  const key = parts[0];
+  if(parts.length===1){
+    if(data===null) delete MIN[key]; else MIN[key] = type==='patch' ? {...(MIN[key]||{}), ...data} : data;
+  } else {
+    MIN[key] = MIN[key] || {};
+    if(data===null) delete MIN[key][parts[1]]; else MIN[key][parts[1]] = data;
+  }
+  refreshBox(key);
+}
+function startLive(){
+  if(!FIREBASE_DB || !window.EventSource) return;
+  const es = new EventSource(`${FIREBASE_DB}/ministers.json`);
+  const on = type => e => { const {path, data} = JSON.parse(e.data); if(!minLive){ minLive = true; } applyEvent(type, path, data); };
+  es.addEventListener('put', on('put'));
+  es.addEventListener('patch', on('patch'));
+  es.onerror = () => { /* EventSource reconnects by itself */ };
+}
+/* Save a tick. Unticking deletes the value, so the database only holds what's arranged. */
+document.addEventListener('change', async e=>{
+  const box = e.target.closest && e.target.closest('.chk'); if(!box || !e.target.dataset.role) return;
+  const key = box.dataset.key, role = e.target.dataset.role, on = e.target.checked;
+  MIN[key] = MIN[key] || {}; if(on) MIN[key][role] = true; else delete MIN[key][role];
+  refreshBox(key);
+  try {
+    const r = await fetch(`${FIREBASE_DB}/ministers/${key}/${role}.json`, {method: on?'PUT':'DELETE', body: on?'true':undefined});
+    if(!r.ok) throw new Error(r.status);
+  } catch(err) {
+    if(on) delete MIN[key][role]; else MIN[key][role] = true;
+    refreshBox(key);
+    alert('Sorry, that change could not be saved. Check your connection and try again.');
+  }
+});
 function massHtml(s){
   const kind = s.k || 'Mass';
   const choir = (s.c||[]).map(c=>`<span class="choir">${esc(c)} Choir</span>`).join('');
@@ -282,7 +361,7 @@ function massHtml(s){
       ${info?`<div class="info">${info}</div>`:''}
       ${s.std?`<div class="mins">Regular ${s.std} Mass: standard choir and ministers</div>`:''}
       ${s.x?`<div class="extra">${esc(s.x)}</div>`:''}
-      ${s.min?`<div class="mins todo"><b>To be arranged:</b> Lectors, EMs, Altar Servers, Ushers</div>`:''}
+      ${s.min?ministersHtml(s):''}
     </div>
   </div>`;
 }
@@ -368,6 +447,7 @@ function render(){
   }));
 }
 render();
+startLive();
 </script>
 </body>
 </html>

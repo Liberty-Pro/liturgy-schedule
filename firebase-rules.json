@@ -1,0 +1,16 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "ministers": {
+      ".read": true,
+      "$mass": {
+        ".validate": "$mass.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{4}$/)",
+        "$role": {
+          ".write": "$role === 'lectors' || $role === 'ems' || $role === 'servers' || $role === 'ushers'",
+          ".validate": "newData.val() === true"
+        }
+      }
+    }
+  }
+}
