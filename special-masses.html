@@ -72,6 +72,7 @@
 .flags.ev + .flags { border-radius: 0 0 12px 12px; }
 .flags.ev:not(:last-child) { border-radius: 0; }
 .flags p { margin: 0; }
+.offsite { padding: 10px 16px; background: #334155; color: #fff; font-size: 14px; }
 .flags p + p { margin-top: 4px; }
 .plain { padding: 11px 16px; border-top: 1px solid var(--line); font-size: 14px; }
 
@@ -99,7 +100,7 @@
 <header class="mast"><div class="wrap">
   <p class="parish">Shepherd of the Valley Catholic Church</p>
   <h1>Special Masses 2027</h1>
-  <p class="sub">Holy days, feasts and parish celebrations · Dec 2026 to Jan 2028 · Updated Dec 9, 2026</p>
+  <p class="sub">Holy days, feasts and parish celebrations · Dec 2026 to Jan 2028 · Updated Dec 22, 2026</p>
 </div></header>
 <nav aria-label="Months"><div class="wrap" id="nav"></div></nav>
 <main><div class="wrap" id="view"></div></main>
@@ -147,6 +148,8 @@ const DAYS = [
     {at:'7:00 am', l:'en', c:['Jeff'], min:true},
     {at:'Noon', l:'en', c:['Dianna'], min:true},
     {at:'7:00 pm', l:'es', c:['Pablo']} ]},
+  {d:'2027-02-14', t:'Rite of Election', loc:'Sacred Heart Parish', m:[
+    {at:'4:00 pm', k:'Service'} ]},
   {d:'2027-03-21', t:'Palm Sunday', sub:'Palm Sunday of the Passion of the Lord', normal:true, m:[
     {at:'9:00 am', l:'en', std:'Sunday', nomin:true},
     {at:'1:00 pm', l:'es', std:'Sunday', nomin:true} ]},
@@ -160,6 +163,8 @@ const DAYS = [
   {d:'2027-03-28', t:'Easter Sunday', sub:'The Resurrection of the Lord', normal:true, m:[
     {at:'9:00 am', l:'en', std:'Sunday', nomin:true},
     {at:'1:00 pm', l:'es', std:'Sunday', nomin:true} ]},
+  {d:'2027-04-03', t:'Confirmation', sub:'The Celebration of Confirmation within Mass', m:[
+    {at:'1:00 pm', l:'bi', c:['Pablo','Dianna']} ]},
   {d:'2027-04-18', t:'Good Shepherd Sunday', flags:['After each Mass: potluck, food or T-shirts still being planned.'], m:[
     {at:'9:00 am', l:'en', c:['Jeff'], min:true},
     {at:'1:00 pm', l:'es', c:['Pablo']} ]},
@@ -167,8 +172,6 @@ const DAYS = [
     {at:'10:00 am', l:'es', c:['Francisco']} ]},
   {d:'2027-05-02', t:'First Holy Communion (English)', normal:true, m:[
     {at:'9:00 am', l:'en', std:'Sunday', nomin:true} ]},
-  {d:'2027-05-14', t:'Confirmation', sub:'The Celebration of Confirmation within Mass', flags:['This date is tentative and not yet confirmed.'], m:[
-    {at:'6:00 pm', l:'bi', c:['Pablo','Dianna']} ]},
   {d:'2027-05-30', t:'Corpus Christi', sub:'Solemnity of the Most Holy Body and Blood of Christ', normal:true, flags:['Procession(s) to be decided.'], m:[]},
   {d:'2027-08-15', t:'The Assumption', sub:'Solemnity of the Assumption of the Blessed Virgin Mary', normal:true, m:[]},
   {d:'2027-10-31', t:'All Saints · Vigil', sub:'Solemnity of All Saints (Vigil Mass)', normal:true, m:[]},
@@ -448,6 +451,7 @@ function dayHtml(x, nextD){
         ${x.note?`<p class="note">${esc(x.note)}</p>`:''}
       </div>
     </div>
+    ${x.loc?`<div class="offsite">&#128205; <b>Off-site:</b> held at ${esc(x.loc)}, not at Shepherd of the Valley</div>`:''}
     ${masses.length?`<div class="masses">${masses.map(massHtml).join('')}</div>`:''}
     ${hidden?`<div class="plain" style="color:var(--muted)">${hidden} more on this day, hidden by the filter.</div>`:''}
     ${x.ev?`<div class="flags ev">${x.ev.map(f=>`<p><b>Event:</b> ${esc(f)}</p>`).join('')}</div>`:''}
@@ -487,7 +491,7 @@ function render(){
   let banner = '';
   if(nextD){ const n = DAYS.find(x=>x.d===nextD), p = dp(n.d);
     banner = `<div class="banner" style="background:var(--accent-soft);border-color:var(--accent);color:var(--text)">
-      <div class="txt"><strong>Next up: ${esc(n.t)}</strong><p>${p.wdl}, ${p.mol} ${p.d}, ${p.y}${n.m.length?` · first at ${esc(n.m[0].at)}`:''}</p></div>
+      <div class="txt"><strong>Next up: ${esc(n.t)}</strong><p>${p.wdl}, ${p.mol} ${p.d}, ${p.y}${n.m.length?` · first at ${esc(n.m[0].at)}`:''}${n.loc?` · at ${esc(n.loc)}`:''}</p></div>
       <a class="btn" href="#d-${n.d}">Go to it</a></div>`;
   }
 
