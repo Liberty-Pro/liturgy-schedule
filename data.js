@@ -35,7 +35,7 @@ const MONTHS = [
  {id:'feb', name:'February 2027', short:'Feb', blurb:'Ash Wednesday. The first three Sundays of Lent.', e:[
   {d:'2027-02-07', f:'Fifth Sunday in Ordinary Time', c:'Green', r:['Job 7:1-4, 6-7','Ps 147:1-2, 3-4, 5-6','1 Cor 9:16-19, 22-23','Matt 8:17','Mark 1:29-39']},
   {d:'2027-02-10', f:'Ash Wednesday', c:'Violet', n:'Not a Holy Day of Obligation; day of fasting and abstinence', r:['Joel 2:12-18','Ps 51:3-4, 5-6ab, 12-13, 14+17','2 Cor 5:20–6:2','See Ps 95:8','Matt 6:1-6, 16-18']},
-  {d:'2027-02-14', f:'First Sunday of Lent', c:'Violet', n:'Also today: Rite of Election, 4:00 pm, off-site at Sacred Heart Parish in Medford (not at Shepherd of the Valley).', r:['Gen 9:8-15','Ps 25:4-5, 6-7, 8-9','1 Pet 3:18-22','Matt 4:4b','Mark 1:12-15']},
+  {d:'2027-02-14', f:'First Sunday of Lent', c:'Violet', r:['Gen 9:8-15','Ps 25:4-5, 6-7, 8-9','1 Pet 3:18-22','Matt 4:4b','Mark 1:12-15']},
   {d:'2027-02-21', f:'Second Sunday of Lent', c:'Violet', r:['Gen 22:1-2, 9a, 10-13, 15-18','Ps 116:10+15, 16-17, 18-19','Rom 8:31b-34','cf. Matt 17:5','Mark 9:2-10']},
   {d:'2027-02-28', f:'Third Sunday of Lent', c:'Violet', r:['Exod 20:1-17 or 20:1-3, 7-8, 12-17','Ps 19:8, 9, 10, 11','1 Cor 1:22-25','John 3:16','John 2:13-25'], s:'<b>If celebrating the First Scrutiny (OCIA), use Year A:</b> Exod 17:3-7 · Ps 95:1-2, 6-7b, 7c-9 · Rom 5:1-2, 5-8 · cf. John 4:42+15 · John 4:5-42', aw:[0,1,2,3,4], sl:[
     ['Set of readings',['Year B readings: Exod 20 · Ps 19:8, 9, 10, 11 · 1 Cor 1:22-25 · John 2:13-25','Year A readings for the First Scrutiny (OCIA): Exod 17:3-7 · Ps 95:1-2, 6-7b, 7c-9 · Rom 5:1-2, 5-8 · John 4:5-42']],
